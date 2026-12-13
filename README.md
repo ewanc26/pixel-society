@@ -213,6 +213,14 @@ sanitizer build. See [verification evidence](docs/VERIFICATION.md).
 The simulation and neural network have no third-party dependencies. The desktop
 uses SDL2 under its zlib license. The game's code and original procedural artwork
 are open source under the [MIT license](LICENSE).
+## Support
+
+If you enjoy Pixel Society, you can help keep it going:
+
+- Ko-fi: https://ko-fi.com/ewancroft
+- GitHub Sponsors: https://github.com/sponsors/ewanc26
+- Liberapay: https://liberapay.com/ewanc26/
+
 ## Licence
 
 See [LICENSE](LICENSE) for the licence terms.

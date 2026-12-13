@@ -1,5 +1,8 @@
 #include "ui.hpp"
 #include "ticker.hpp"
+#include "support.hpp"
+
+namespace support = society::support;
 
 #include <SDL.h>
 #include <algorithm>
@@ -526,6 +529,15 @@ void adjust(Config& config, int field, int direction) {
 void darken(Canvas& out) {
     for (auto& pixel : out.pixels) pixel = blend(pixel,Dark,0.72f);
 }
+void drawSupportCard(Canvas& out) {
+    constexpr int w = 380, h = 84, x = Width - w - 16, y = Height - h - 16;
+    out.rect(x,y,w,h,Panel);
+    out.frame(x,y,w,h,Muted);
+    out.text(x+10,y+10,"ENJOYING PIXEL SOCIETY? IT IS FREE AND OPEN SOURCE.",Cream);
+    out.text(x+10,y+26,"SUPPORT LINKS ARE IN THE README UNDER SUPPORT.",Muted);
+    out.text(x+10,y+50,"D DISMISS   O DON'T SHOW AGAIN",Muted);
+}
+
 void drawSetup(Canvas& out, const Config& config, int selectedField) {
     darken(out);
     // The start control ends at y=435; keep it inside the dialog with a
@@ -646,6 +658,9 @@ int runUi(const UiOptions& options) {
     Config draft = options.config;
     auto sim = std::make_unique<Simulation>(draft);
     const auto setupDigest = options.smokeTest ? sim->digest() : 0;
+    const auto supportPath = support::defaultPath();
+    bool supportCard = !options.smokeTest && support::checkAndRecord(supportPath,
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
     View view;
     Canvas canvas;
     FixedTicker ticker;
@@ -716,6 +731,8 @@ int runUi(const UiOptions& options) {
                         else { view.menu = true; view.menuChoice = 0; }
                     } else running = false;
                 } else if (!started) {
+                    if (key == SDLK_d) supportCard = false;
+                    if (key == SDLK_o) { support::optOut(supportPath); supportCard = false; }
                     if (key == SDLK_UP) selectedField = (selectedField+6)%7;
                     if (key == SDLK_DOWN || key == SDLK_TAB) selectedField = (selectedField+1)%7;
                     if (key == SDLK_LEFT) adjust(draft,selectedField,-1);
@@ -831,6 +848,7 @@ int runUi(const UiOptions& options) {
         }
         drawObservation(canvas,*sim,view,started);
         if (!started) drawSetup(canvas,draft,selectedField);
+        if (!started && supportCard) drawSupportCard(canvas);
         if (view.menu) drawPauseMenu(canvas,view.menuChoice);
         if (view.help) drawHelp(canvas);
         SDL_UpdateTexture(sdl.texture,nullptr,canvas.pixels.data(),Width*static_cast<int>(sizeof(Color)));
