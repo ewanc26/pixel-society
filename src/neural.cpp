@@ -302,8 +302,6 @@ const char* actionName(Action action) {
     return index >= 0 && index < ActionCount ? names[index] : "UNKNOWN";
 }
 
-// ---- Society core ----
-
 SocietyCore::SocietyCore(std::uint32_t seed) {
     std::mt19937 rng(seed);
     const float firstLimit = std::sqrt(6.0f / static_cast<float>(InputCount + CoreHiddenOneCount));
@@ -500,8 +498,6 @@ std::shared_ptr<SocietyCore> makeSocietyCore(std::uint32_t seed) {
     if (cache.size() > MaxCachedCores) cache.erase(cache.begin(), cache.end() - MaxCachedCores);
     return prepared;
 }
-
-// ---- Individual policy ----
 
 Brain::Brain(std::uint32_t seed) {
     std::mt19937 rng(seed);
